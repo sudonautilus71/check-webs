@@ -1,0 +1,24 @@
+name: Check Webs
+
+on:
+  schedule:
+    - cron: '0 */1 * * *'
+      timezone: 'Europe/Madrid'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Ejecutar monitor
+        run: python check_webs.py
+        env:
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}   
