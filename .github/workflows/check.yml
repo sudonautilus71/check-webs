@@ -1,9 +1,6 @@
 name: Check Webs
 
 on:
-  schedule:
-    - cron: '0 */1 * * *'
-      timezone: 'Europe/Madrid'
   workflow_dispatch:
 
 jobs:
