@@ -13,10 +13,10 @@ import socket
 # CONFIGURACIÓN DE WEBS A VIGILAR
 # ==========================================
 webs = [
-    {"url": "https://" + "checkwebs.infinityfreeapp.com", "keyword": "CHECKWEBS"},
-    {"url": "http://" + "www.elrin.com", "keyword": "elRin"},
-    {"url": "https://" + "www.miweb2.com", "keyword": None},
-    {"url": "https://" + "www.miweb3.com", "keyword": None},
+    {"url": "https://" + "://infinityfreeapp.com", "keyword": "CHECKWEBS"},
+    {"url": "http://" + "://elrin.com", "keyword": "elRin"},
+    {"url": "https://" + "://miweb2.com", "keyword": None},
+    {"url": "https://" + "://miweb3.com", "keyword": None},
 ]
 
 EMAIL = os.environ["ALERT_EMAIL"]
@@ -55,7 +55,7 @@ def comprobar_web(item):
                 html = resp.read().decode("utf-8", errors="ignore")
                 if keyword not in html:
                     resultado["codigo_http"] = 200
-                    resultado["error"] = f"Falta palabra clave: '{keyword}' (posible bloqueo o web rota)"
+                    resultado["error"] = f"Falta palabra clave: '{keyword}'"
                     return resultado
 
             resultado["online"] = True
@@ -87,37 +87,39 @@ def comprobar_web(item):
         return resultado
 
 # ==========================================
-# 1. PRIMERA COMPROBACIÓN
+# PASO 1: PRIMERA COMPROBACIÓN (SIN ENVIAR CORREO)
 # ==========================================
+print("--- INICIANDO INTENTO 1 ---")
 resultados_finales = []
 pendientes_reintento = []
 
 for item in webs:
     res = comprobar_web(item)
     if res["online"]:
+        print(f"[OK] {res['url']} ({res['tiempo_respuesta_ms']} ms)")
         resultados_finales.append(res)
     else:
+        print(f"[FALLO INICIAL] {res['url']} -> {res['error']}")
         pendientes_reintento.append(item)
 
 # ==========================================
-# 2. SEGUNDA COMPROBACIÓN (SI HAY FALLOS)
+# PASO 2: ESPERA DE 2 MINUTOS Y RECOMPROBACIÓN
 # ==========================================
 if pendientes_reintento:
-    print(f"Fallo detectado en {len(pendientes_reintento)} web(s). Esperando 2 minutos para confirmar...")
+    print(f"\n--- ESPERANDO 120 SEGUNDOS PARA CONFIRMAR {len(pendientes_reintento)} WEB(S) ---")
     time.sleep(120)
     
+    print("\n--- INICIANDO INTENTO 2 (CONFIRMACIÓN) ---")
     for item in pendientes_reintento:
         res = comprobar_web(item)
+        estado = "RECUPERADA" if res["online"] else f"CONFIRMADA CAÍDA ({res['error']})"
+        print(f"[{estado}] {res['url']} -> Código: {res['codigo_http']} | {res['tiempo_respuesta_ms']} ms")
         resultados_finales.append(res)
 
 # ==========================================
-# 3. FILTRAR CAÍDAS Y PREPARAR ENVÍO
+# PASO 3: ENVÍO ÚNICO DE ALERTA SI SIGUE CAÍDA
 # ==========================================
 caidas_confirmadas = [r for r in resultados_finales if not r["online"]]
-
-for r in resultados_finales:
-    estado = "OK" if r["online"] else f"CAÍDA ({r['error']})"
-    print(f"[{r['fecha']}] {r['url']} -> Código: {r['codigo_http']} | {r['tiempo_respuesta_ms']} ms | {estado}")
 
 if caidas_confirmadas:
     lineas_correo = [
@@ -128,13 +130,13 @@ if caidas_confirmadas:
     msg = MIMEText("\n\n".join(lineas_correo))
     msg["From"] = SMTP_USER
     msg["To"] = EMAIL
-    msg["Subject"] = f"ALERTA: {len(caidas_confirmadas)} web(s) caída(s) - {datetime.now(ZoneInfo('Europe/Madrid')).strftime('%Y-%m-%d %H:%M')}"
+    msg["Subject"] = f"ALERTA CONFIRMADA: {len(caidas_confirmadas)} web(s) caída(s) - {datetime.now(ZoneInfo('Europe/Madrid')).strftime('%Y-%m-%d %H:%M')}"
 
     servidor_smtp = "smtp" + "." + "gmail.com"
     context = ssl.create_default_context()
     with smtplib.SMTP_SSL(servidor_smtp, 465, context=context) as server:
         server.login(SMTP_USER, SMTP_PASS)
         server.sendmail(SMTP_USER, EMAIL, msg.as_string())
-    print(f"Enviado aviso por correo de {len(caidas_confirmadas)} web(s) caída(s).")
+    print(f"\nCorreo enviado UNA vez con {len(caidas_confirmadas)} web(s) caída(s).")
 else:
-    print("Todo OK. No se envía correo.")
+    print("\nTodo OK (o recuperadas en el segundo intento). No se envía correo.")
