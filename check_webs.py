@@ -14,7 +14,7 @@ import socket
 # ==========================================
 webs = [
    
-    {"url": "https://" + "checkwebs" + "." + "infinityfreeapp.com", "keyword": "CHECKWEBS"},
+    {"url": "https://" + "checkwebs" + "." + "infinityfreeapp.com", "keyword": None},
     {"url": "http://" + "www" + "." + "elrin.com", "keyword": "elRin"},
     {"url": "https://" + "www" + "." + "miweb2.com", "keyword": None},
     {"url": "https://" + "www" + "." + "miweb3.com", "keyword": None},
