@@ -3,6 +3,11 @@ name: Check Webs
 on:
   workflow_dispatch:
 
+# Evita que se ejecuten dos monitores a la vez
+concurrency:
+  group: monitor-webs
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest
