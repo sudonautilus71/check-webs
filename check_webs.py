@@ -13,11 +13,14 @@ import socket
 # CONFIGURACIÓN DE WEBS A VIGILAR
 # ==========================================
 webs = [
-    {"url": "https://" + "://infinityfreeapp.com", "keyword": "CHECKWEBS"},
-    {"url": "http://" + "://elrin.com", "keyword": "elRin"},
-    {"url": "https://" + "://miweb2.com", "keyword": None},
-    {"url": "https://" + "://miweb3.com", "keyword": None},
+   
+    {"url": "https://" + "checkwebs" + "." + "infinityfreeapp.com", "keyword": "CHECKWEBS"},
+    {"url": "http://" + "www" + "." + "elrin.com", "keyword": "elRin"},
+    {"url": "https://" + "www" + "." + "miweb2.com", "keyword": None},
+    {"url": "https://" + "www" + "." + "miweb3.com", "keyword": None},
 ]
+
+
 
 EMAIL = os.environ["ALERT_EMAIL"]
 SMTP_USER = os.environ["SMTP_USER"]
