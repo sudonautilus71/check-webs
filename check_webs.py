@@ -12,7 +12,6 @@ import socket
 # ==========================================
 # CONFIGURACIÓN DE WEBS A VIGILAR
 # ==========================================
-# Ahora usamos diccionarios para añadir palabra clave opcional y preparar la BD
 webs = [
     {"url": "https://infinityfreeapp.com", "keyword": "CHECKWEBS"},
     {"url": "http://elrin.com", "keyword": "elRin"},
@@ -30,13 +29,12 @@ def comprobar_web(item):
     inicio = time.perf_counter()
     fecha_check = datetime.now(ZoneInfo("Europe/Madrid")).isoformat()
     
-    # Estructura de datos lista para insertar en tu futura Base de Datos
     resultado = {
         "url": url,
         "fecha": fecha_check,
         "online": False,
-        "codigo_http": 0,          # 200, 404, 500, o 0 si no hubo respuesta HTTP
-        "tiempo_respuesta_ms": 0,  # Vital para gráficas de rendimiento en informes
+        "codigo_http": 0,
+        "tiempo_respuesta_ms": 0,
         "error": None
     }
 
@@ -53,7 +51,6 @@ def comprobar_web(item):
                 resultado["error"] = f"HTTP {resp.status}"
                 return resultado
 
-            # Mejora: Comprobar si el contenido real está en la página
             if keyword:
                 html = resp.read().decode("utf-8", errors="ignore")
                 if keyword not in html:
@@ -118,7 +115,6 @@ if pendientes_reintento:
 # ==========================================
 caidas_confirmadas = [r for r in resultados_finales if not r["online"]]
 
-# AQUÍ ES DONDE EN EL FUTURO GUARDARÁS `resultados_finales` EN TU BASE DE DATOS
 for r in resultados_finales:
     estado = "OK" if r["online"] else f"CAÍDA ({r['error']})"
     print(f"[{r['fecha']}] {r['url']} -> Código: {r['codigo_http']} | {r['tiempo_respuesta_ms']} ms | {estado}")
