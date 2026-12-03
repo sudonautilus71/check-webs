@@ -16,7 +16,7 @@ webs = [
    
     {"url": "https://" + "checkwebs" + "." + "infinityfreeapp.com", "keyword": None},
     {"url": "http://" + "www" + "." + "elrin.com", "keyword": "elRin"},
-    {"url": "http://" + "refrescosdediez" + "." + "atwebpages.com", "keyword": None},
+    {"url": "http://" + "refrescosdediez" + "." + "atwebpages.com", "keyword": "APLICACIONES"},
     {"url": "https://" + "www" + "." + "miweb2.com", "keyword": None},
     {"url": "https://" + "www" + "." + "miweb3.com", "keyword": None},
 ]
