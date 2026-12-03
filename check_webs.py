@@ -13,10 +13,10 @@ import socket
 # CONFIGURACIÓN DE WEBS A VIGILAR
 # ==========================================
 webs = [
-    {"url": "https://infinityfreeapp.com", "keyword": "CHECKWEBS"},
-    {"url": "http://elrin.com", "keyword": "elRin"},
-    {"url": "https://miweb2.com", "keyword": None},
-    {"url": "https://miweb3.com", "keyword": None},
+    {"url": "https://" + "checkwebs.infinityfreeapp.com", "keyword": "CHECKWEBS"},
+    {"url": "http://" + "www.elrin.com", "keyword": "elRin"},
+    {"url": "https://" + "www.miweb2.com", "keyword": None},
+    {"url": "https://" + "www.miweb3.com", "keyword": None},
 ]
 
 EMAIL = os.environ["ALERT_EMAIL"]
@@ -130,8 +130,9 @@ if caidas_confirmadas:
     msg["To"] = EMAIL
     msg["Subject"] = f"ALERTA: {len(caidas_confirmadas)} web(s) caída(s) - {datetime.now(ZoneInfo('Europe/Madrid')).strftime('%Y-%m-%d %H:%M')}"
 
+    servidor_smtp = "smtp" + "." + "gmail.com"
     context = ssl.create_default_context()
-    with smtplib.SMTP_SSL("://gmail.com", 465, context=context) as server:
+    with smtplib.SMTP_SSL(servidor_smtp, 465, context=context) as server:
         server.login(SMTP_USER, SMTP_PASS)
         server.sendmail(SMTP_USER, EMAIL, msg.as_string())
     print(f"Enviado aviso por correo de {len(caidas_confirmadas)} web(s) caída(s).")
